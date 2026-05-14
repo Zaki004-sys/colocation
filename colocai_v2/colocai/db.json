@@ -1,0 +1,220 @@
+{
+  "profiles": [
+    {
+      "id": "1",
+      "name": "Léa",
+      "age": 24,
+      "score": 94,
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Lea&backgroundColor=b6e3f4",
+      "photos": [
+        "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=400",
+        "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&q=80&w=400"
+      ],
+      "city": "Paris 11e",
+      "budget": "650€/mois",
+      "job": "Graphiste freelance",
+      "bio": "Passionnée d'art et de cuisine végétarienne. Je cherche une coloc sympa et créative pour partager des bons moments. 🎨",
+      "tags": ["🚭 Non-fumeur", "✨ Maniaque", "💻 Remote", "🌙 Nocturne"],
+      "details": {
+        "cleanliness": "Maniaque",
+        "noise": "Discret",
+        "smoking": "Non-fumeur",
+        "animals": "J'adore",
+        "guests": "Parfois",
+        "schedule": "Nocturne",
+        "duration": "12+ mois",
+        "cooking": "Chef cuisinier"
+      },
+      "hobbies": ["🎨 Art", "🌱 Végétarien", "🎵 Musique indie", "🧘 Yoga"],
+      "verified": true,
+      "lastActive": "Il y a 2h",
+      "hasMatch": false
+    },
+    {
+      "id": "2",
+      "name": "Thomas",
+      "age": 27,
+      "score": 89,
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Thomas&backgroundColor=d1d4f9",
+      "photos": [
+        "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=400"
+      ],
+      "city": "Paris 10e",
+      "budget": "580€/mois",
+      "job": "Dev Full-Stack",
+      "bio": "Développeur passionné, gamer le soir. Propre, respectueux, je cherche une ambiance détendue sans drama. 💻",
+      "tags": ["🚬 Fumeur", "👌 Propre", "🏢 Présentiel", "☀️ Matinal"],
+      "details": {
+        "cleanliness": "Propre",
+        "noise": "Normal",
+        "smoking": "Dehors seulement",
+        "animals": "Ça va",
+        "guests": "Rarement",
+        "schedule": "Matinal",
+        "duration": "6-12 mois",
+        "cooking": "Partage"
+      },
+      "hobbies": ["🎮 Gaming", "💻 Coding", "🏃 Running", "📚 Lecture"],
+      "verified": true,
+      "lastActive": "Il y a 30min",
+      "hasMatch": true
+    },
+    {
+      "id": "3",
+      "name": "Sophie",
+      "age": 22,
+      "score": 82,
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Sophie&backgroundColor=ffd5dc",
+      "photos": [
+        "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=400",
+        "https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&q=80&w=400"
+      ],
+      "city": "Paris 18e",
+      "budget": "500€/mois",
+      "job": "Étudiante en médecine",
+      "bio": "Future médecin en train de survivre à la P2. Je suis souvent dans mes bouquins mais j'aime les soirées jeux ! 🏥",
+      "tags": ["🚭 Non-fumeur", "👌 Propre", "📚 Étudiante", "🔄 Flexible"],
+      "details": {
+        "cleanliness": "Propre",
+        "noise": "Discret",
+        "smoking": "Non-fumeur",
+        "animals": "Ça va",
+        "guests": "Rarement",
+        "schedule": "Flexible",
+        "duration": "12+ mois",
+        "cooking": "Solo"
+      },
+      "hobbies": ["📚 Médecine", "🎲 Jeux de société", "🌍 Voyages", "🎬 Cinéma"],
+      "verified": false,
+      "lastActive": "Il y a 3h",
+      "hasMatch": false
+    },
+    {
+      "id": "4",
+      "name": "Lucas",
+      "age": 29,
+      "score": 76,
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Lucas&backgroundColor=c0aede",
+      "photos": [
+        "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=400"
+      ],
+      "city": "Paris 9e",
+      "budget": "700€/mois",
+      "job": "Chef cuisinier",
+      "bio": "Je cuisine, donc je suis 🍳. Si tu aimes bien manger, on va s'entendre. Festif le weekend, pro la semaine.",
+      "tags": ["🚬 Fumeur", "🍳 Chef", "🎉 Festif", "⏰ Normal"],
+      "details": {
+        "cleanliness": "Moyen",
+        "noise": "Festif",
+        "smoking": "Oui",
+        "animals": "Non",
+        "guests": "Souvent",
+        "schedule": "Normal",
+        "duration": "6-12 mois",
+        "cooking": "Chef cuisinier"
+      },
+      "hobbies": ["🍳 Cuisine", "🍷 Gastronomie", "🎸 Guitare", "🏋️ Gym"],
+      "verified": true,
+      "lastActive": "En ligne",
+      "hasMatch": true
+    },
+    {
+      "id": "5",
+      "name": "Emma",
+      "age": 25,
+      "score": 71,
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Emma&backgroundColor=b6e3f4",
+      "photos": [
+        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400"
+      ],
+      "city": "Paris 13e",
+      "budget": "600€/mois",
+      "job": "Journaliste",
+      "bio": "Je vis à 100 à l'heure entre les rédactions et les voyages. En coloc, je cherche quelqu'un de fiable et sympa. ✍️",
+      "tags": ["🚭 Non-fumeur", "👌 Propre", "🔀 Hybride", "🌙 Nocturne"],
+      "details": {
+        "cleanliness": "Propre",
+        "noise": "Normal",
+        "smoking": "Non-fumeur",
+        "animals": "Non",
+        "guests": "Parfois",
+        "schedule": "Nocturne",
+        "duration": "3-6 mois",
+        "cooking": "Livraison"
+      },
+      "hobbies": ["✍️ Écriture", "🌍 Voyages", "📰 Actualité", "☕ Café"],
+      "verified": true,
+      "lastActive": "Il y a 1j",
+      "hasMatch": false
+    },
+    {
+      "id": "6",
+      "name": "Antoine",
+      "age": 26,
+      "score": 88,
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Antoine&backgroundColor=c3e6cb",
+      "photos": [
+        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=400"
+      ],
+      "city": "Paris 5e",
+      "budget": "720€/mois",
+      "job": "Architecte",
+      "bio": "Créatif et ordonné, je cherche un appart avec une belle lumière et une bonne vibe. Fan de jazz et de randonnée. 🏔️",
+      "tags": ["🚭 Non-fumeur", "✨ Maniaque", "🔀 Hybride", "☀️ Matinal"],
+      "details": {
+        "cleanliness": "Maniaque",
+        "noise": "Discret",
+        "smoking": "Non-fumeur",
+        "animals": "J'adore",
+        "guests": "Parfois",
+        "schedule": "Matinal",
+        "duration": "12+ mois",
+        "cooking": "Chef cuisinier"
+      },
+      "hobbies": ["🎷 Jazz", "🏔️ Randonnée", "📐 Architecture", "🖼️ Musées"],
+      "verified": true,
+      "lastActive": "Il y a 1h",
+      "hasMatch": false
+    },
+    {
+      "id": "7",
+      "name": "Marie",
+      "age": 23,
+      "score": 79,
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Marie&backgroundColor=fce4d6",
+      "photos": [
+        "https://images.unsplash.com/photo-1517365830460-955ce3ccd263?auto=format&fit=crop&q=80&w=400"
+      ],
+      "city": "Paris 14e",
+      "budget": "550€/mois",
+      "job": "Étudiante en design",
+      "bio": "Étudiante en design graphique, je visualise ma vie en Pantone. J'aime les apparts avec du caractère. 🎨",
+      "tags": ["🚭 Non-fumeur", "👌 Propre", "📚 Étudiante", "🌙 Nocturne"],
+      "details": {
+        "cleanliness": "Propre",
+        "noise": "Discret",
+        "smoking": "Non-fumeur",
+        "animals": "Ça va",
+        "guests": "Parfois",
+        "schedule": "Nocturne",
+        "duration": "12+ mois",
+        "cooking": "Partage"
+      },
+      "hobbies": ["🎨 Design", "📸 Photographie", "🎬 Cinéma indé", "🌱 Zéro déchet"],
+      "verified": false,
+      "lastActive": "Il y a 5h",
+      "hasMatch": true
+    }
+  ],
+  "conversations": [
+    {
+      "id": "c1",
+      "profileId": "2",
+      "messages": [
+        { "id": 1, "from": "them", "text": "Salut ! J'ai vu ton profil, on semble super compatibles 😊", "time": "14:20" },
+        { "id": 2, "from": "me", "text": "Oui tout à fait ! J'ai adoré ton profil aussi 💜", "time": "14:22" },
+        { "id": 3, "from": "them", "text": "Dès le mois prochain ! L'appart est super bien situé 🏠", "time": "14:26" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "colocai-v2",
+  "private": true,
+  "description": "Projet Coloc'AI — les scripts npm s'exécutent dans le dossier colocai/",
+  "scripts": {
+    "dev": "npm run dev --prefix colocai",
+    "server": "npm run server --prefix colocai",
+    "build": "npm run build --prefix colocai",
+    "preview": "npm run preview --prefix colocai",
+    "seed": "npm run seed --prefix colocai",
+    "db:clear": "npm run db:clear --prefix colocai",
+    "db:clean": "npm run db:clean --prefix colocai",
+    "install:app": "npm install --prefix colocai",
+    "json-server": "npm run json-server --prefix colocai"
+  }
+}
