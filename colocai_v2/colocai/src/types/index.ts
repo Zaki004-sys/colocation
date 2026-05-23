@@ -28,6 +28,7 @@ export interface Profile {
   verified: boolean
   lastActive: string
   hasMatch: boolean
+  targetCities?: string[]   // Villes où l'utilisateur cherche une colocation
 }
 
 export interface User {
@@ -39,6 +40,11 @@ export interface User {
   bio?: string
   photos?: string[]
   avatar?: string
+  city?: string
+  budget?: string
+  job?: string
+  verified?: boolean
+  targetCities?: string[]   // Villes où l'utilisateur cherche une colocation
 }
 
 // ─── Message / Chat Types ─────────────────────────────────────────────────────

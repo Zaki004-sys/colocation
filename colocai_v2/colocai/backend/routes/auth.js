@@ -43,7 +43,10 @@ router.post('/register', async (req, res) => {
 
     res.status(201).json({
       token,
-      user: { id: user._id, name: user.name, email: user.email, onboardingDone: user.onboardingDone }
+      user: { 
+        id: user._id, name: user.name, email: user.email, onboardingDone: user.onboardingDone, targetCities: user.targetCities,
+        avatar: user.avatar, photos: user.photos, city: user.city, bio: user.bio, job: user.job, budget: user.budget, age: user.age, verified: user.verified
+      }
     })
   } catch (err) {
     console.error('Register error:', err)
@@ -82,7 +85,10 @@ router.post('/login', async (req, res) => {
 
     res.json({
       token,
-      user: { id: user._id, name: user.name, email: user.email, onboardingDone: user.onboardingDone }
+      user: { 
+        id: user._id, name: user.name, email: user.email, onboardingDone: user.onboardingDone, targetCities: user.targetCities,
+        avatar: user.avatar, photos: user.photos, city: user.city, bio: user.bio, job: user.job, budget: user.budget, age: user.age, verified: user.verified
+      }
     })
   } catch (err) {
     console.error('Login error:', err)
@@ -114,13 +120,14 @@ router.get('/me', authJwt, async (req, res) => {
 router.put('/profile', authJwt, async (req, res) => {
   try {
     if (!requireDb(res)) return
-    const { age, bio, avatar, photos, city, job, budget } = req.body
+    const { age, bio, avatar, photos, city, job, budget, targetCities } = req.body
     const update = {}
     if (age !== undefined) update.age = age
     if (bio !== undefined) update.bio = String(bio).trim()
     if (avatar !== undefined) update.avatar = avatar
     if (photos !== undefined && Array.isArray(photos)) update.photos = photos
     if (city !== undefined) update.city = String(city).trim()
+    if (targetCities !== undefined && Array.isArray(targetCities)) update.targetCities = targetCities
     if (job !== undefined) update.job = String(job).trim()
     if (budget !== undefined) update.budget = String(budget).trim()
 

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Eye, EyeOff, Mail, Lock, Sparkles, ArrowRight, XCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { authService } from '../services/api'
+import { authService, matchService } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
 import type { User } from '../types'
 
@@ -47,6 +47,17 @@ export default function Login() {
     try {
       const res = await authService.login(form.email, form.password)
       ctxLogin(res.user, res.token)
+      
+      // Restaurer les préférences sauvegardées depuis le serveur
+      if (res.user.onboardingDone) {
+        try {
+          const prefs = await matchService.getPreferences()
+          if (Object.keys(prefs).length > 0) {
+            localStorage.setItem('colocai_preferences', JSON.stringify(prefs))
+          }
+        } catch { /* silent */ }
+      }
+      
       toast.success('Connexion réussie ! 🎉')
       if (!res.user.onboardingDone) {
         navigate('/onboarding')

@@ -1,21 +1,35 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion'
 import { X, Heart, Star, RotateCcw, Zap, Clock } from 'lucide-react'
 import toast from 'react-hot-toast'
 import Navbar from '../components/Navbar'
 import { MOCK_PROFILES } from '../services/mockData'
 import { matchService, isDemoToken } from '../services/api'
+import { useAuth } from '../contexts/AuthContext'
 import type { Profile } from '../types'
 
 const COOLDOWN_KEY = 'colocai_swipe_cooldown'
+const SWIPE_COUNT_KEY = 'colocai_swipe_count'   // nombre total de swipes effectués
 const COOLDOWN_HOURS = 8
+const SWIPES_BEFORE_COOLDOWN = 10               // nombre de swipes avant d'activer le timer
 
 function getCooldownEnd(): number | null {
   const raw = localStorage.getItem(COOLDOWN_KEY)
   if (!raw) return null
   const ts = parseInt(raw)
-  return isNaN(ts) ? null : ts
+  if (isNaN(ts)) return null
+
+  // ── Sécurité : si le timer existe mais que l'utilisateur a fait moins de
+  //    SWIPES_BEFORE_COOLDOWN swipes, c'est un timer hérité de l'ancien code.
+  //    On l'efface automatiquement → les nouveaux comptes ne voient jamais le timer.
+  const swipeCount = getTotalSwipes()
+  if (swipeCount < SWIPES_BEFORE_COOLDOWN) {
+    localStorage.removeItem(COOLDOWN_KEY)
+    return null
+  }
+
+  return ts
 }
 
 function setStoredCooldownEnd(): number {
@@ -26,6 +40,26 @@ function setStoredCooldownEnd(): number {
 
 function clearCooldown(): void {
   localStorage.removeItem(COOLDOWN_KEY)
+}
+
+// Récupère le nombre total de swipes effectués (persiste entre sessions)
+function getTotalSwipes(): number {
+  const raw = localStorage.getItem(SWIPE_COUNT_KEY)
+  if (!raw) return 0
+  const n = parseInt(raw)
+  return isNaN(n) ? 0 : n
+}
+
+// Incrémente et sauvegarde le compteur de swipes
+function incrementSwipeCount(): number {
+  const next = getTotalSwipes() + 1
+  localStorage.setItem(SWIPE_COUNT_KEY, String(next))
+  return next
+}
+
+// Remet le compteur à zéro (quand le cooldown expire)
+function resetSwipeCount(): void {
+  localStorage.removeItem(SWIPE_COUNT_KEY)
 }
 
 function formatCountdown(ms: number): string {
@@ -256,6 +290,14 @@ function SwipeCard({ profile, onSwipe, isTop }: SwipeCardProps) {
   const passOpacity = useTransform(x, [-100, -20], [1, 0])
   const scale = useTransform(x, [-200, 0, 200], [0.9, 1, 0.9])
 
+  // Photo carousel state
+  const allPhotos = [
+    ...(profile.photos && profile.photos.length > 0 ? profile.photos : []),
+    ...(profile.avatar && !(profile.photos || []).includes(profile.avatar) ? [profile.avatar] : []),
+  ].filter(Boolean)
+  const photos = allPhotos.length > 0 ? allPhotos : [`https://api.dicebear.com/7.x/initials/svg?seed=${profile.name}`]
+  const [photoIdx, setPhotoIdx] = useState(0)
+
   const handleDragEnd = (_: unknown, info: { offset: { x: number } }) => {
     const threshold = 100
     if (info.offset.x > threshold) {
@@ -270,7 +312,7 @@ function SwipeCard({ profile, onSwipe, isTop }: SwipeCardProps) {
   }
 
   if (!isTop) {
-    const bgImg = (profile.photos && profile.photos[0]) || profile.avatar
+    const bgImg = photos[0]
     return (
       <div className="absolute inset-0 rounded-3xl overflow-hidden" style={{ transform: 'scale(0.95)', zIndex: 0 }}>
         <img src={bgImg} alt="" className="w-full h-full object-cover opacity-60" />
@@ -279,6 +321,18 @@ function SwipeCard({ profile, onSwipe, isTop }: SwipeCardProps) {
   }
 
   const ageLabel = profile.age != null ? `, ${profile.age} ans` : ''
+
+  const handlePhotoTap = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Only navigate photos on small horizontal taps, not swipes
+    const rect = e.currentTarget.getBoundingClientRect()
+    const tapX = e.clientX - rect.left
+    const midX = rect.width / 2
+    if (tapX < midX) {
+      setPhotoIdx(i => Math.max(0, i - 1))
+    } else {
+      setPhotoIdx(i => Math.min(photos.length - 1, i + 1))
+    }
+  }
 
   return (
     <motion.div
@@ -291,38 +345,91 @@ function SwipeCard({ profile, onSwipe, isTop }: SwipeCardProps) {
     >
       <div className="w-full h-full rounded-3xl overflow-hidden shadow-2xl">
         <div className="relative w-full h-full bg-gradient-to-br from-primary-100 to-secondary-100">
-          <img
-            src={(profile.photos && profile.photos[0]) || profile.avatar}
+
+          {/* Photo carousel */}
+          <motion.img
+            key={photoIdx}
+            src={photos[photoIdx]}
             alt={profile.name}
+            initial={{ opacity: 0.6 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.2 }}
             className="w-full h-full object-cover"
             onError={(e) => {
-              (e.target as HTMLImageElement).src = profile.avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${profile.name}`
+              (e.target as HTMLImageElement).src = `https://api.dicebear.com/7.x/initials/svg?seed=${profile.name}`
             }}
           />
 
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+          {/* Tap zones for photo navigation — catch click before drag */}
+          {photos.length > 1 && (
+            <div
+              className="absolute inset-0 z-10"
+              style={{ background: 'transparent' }}
+              onClick={handlePhotoTap}
+            >
+              {/* Left arrow hint */}
+              {photoIdx > 0 && (
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/30 backdrop-blur-sm flex items-center justify-center pointer-events-none">
+                  <span className="text-white text-sm font-bold">‹</span>
+                </div>
+              )}
+              {/* Right arrow hint */}
+              {photoIdx < photos.length - 1 && (
+                <div className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/30 backdrop-blur-sm flex items-center justify-center pointer-events-none">
+                  <span className="text-white text-sm font-bold">›</span>
+                </div>
+              )}
+            </div>
+          )}
 
-          <motion.div style={{ opacity: likeOpacity }} className="swipe-hint-right">
+          {/* Photo dot indicators */}
+          {photos.length > 1 && (
+            <div className="absolute top-3 left-0 right-0 z-20 flex justify-center gap-1.5 pointer-events-none">
+              {photos.map((_, i) => (
+                <div
+                  key={i}
+                  className={`h-1 rounded-full transition-all duration-300 ${
+                    i === photoIdx
+                      ? 'w-6 bg-white'
+                      : 'w-3 bg-white/50'
+                  }`}
+                />
+              ))}
+            </div>
+          )}
+
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent z-10 pointer-events-none" />
+
+          <motion.div style={{ opacity: likeOpacity }} className="swipe-hint-right z-30">
             LIKE 💚
           </motion.div>
-          <motion.div style={{ opacity: passOpacity }} className="swipe-hint-left">
+          <motion.div style={{ opacity: passOpacity }} className="swipe-hint-left z-30">
             PASS ❌
           </motion.div>
 
-          <div className="absolute top-4 right-4">
+          <div className="absolute top-4 right-4 z-20">
             <div className="bg-black/40 backdrop-blur-md rounded-2xl px-3 py-2 flex items-center gap-2">
               <Star size={14} fill="#fbbf24" className="text-yellow-400" />
               <span className="text-white font-black text-sm">{profile.score}%</span>
             </div>
           </div>
 
+          {/* Photo counter badge */}
+          {photos.length > 1 && (
+            <div className="absolute top-4 left-4 z-20 bg-black/40 backdrop-blur-md rounded-full px-2.5 py-1 text-xs font-bold text-white">
+              📷 {photoIdx + 1}/{photos.length}
+            </div>
+          )}
+
           {profile.verified && (
-            <div className="absolute top-4 left-4 bg-white/20 backdrop-blur-md rounded-full px-3 py-1 text-xs font-bold text-white border border-white/30">
+            <div className="absolute top-4 left-4 z-20 bg-white/20 backdrop-blur-md rounded-full px-3 py-1 text-xs font-bold text-white border border-white/30"
+              style={{ top: photos.length > 1 ? '2.5rem' : '1rem' }}
+            >
               ✅ Vérifié
             </div>
           )}
 
-          <div className="absolute bottom-0 left-0 right-0 p-6">
+          <div className="absolute bottom-0 left-0 right-0 p-6 z-20 pointer-events-none">
             <h2 className="text-3xl font-black text-white mb-0.5">
               {profile.name}{ageLabel}
             </h2>
@@ -345,8 +452,17 @@ function SwipeCard({ profile, onSwipe, isTop }: SwipeCardProps) {
   )
 }
 
+
 export default function Swipe() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const { user } = useAuth()
+  
+  // Utiliser la ville passée par le router (si clic depuis le Dashboard)
+  // SINON utiliser automatiquement la première ville recherchée par l'utilisateur
+  const cityFilter = (location.state?.city as string | undefined) || 
+    (user?.targetCities && user.targetCities.length > 0 ? user.targetCities[0] : undefined)
+
   const [profiles, setProfiles] = useState<Profile[]>([])
   const [current, setCurrent] = useState(0)
   const [match, setMatch] = useState<Profile | null>(null)
@@ -354,6 +470,8 @@ export default function Swipe() {
   const [stats, setStats] = useState({ likes: 0, passes: 0 })
   const [loading, setLoading] = useState(true)
   const [cooldownEnd, setCooldownEnd] = useState<number | null>(() => getCooldownEnd())
+  // Compteur de swipes de la session courante (réinitialisé à chaque rechargement)
+  const sessionSwipesRef = useRef(0)
   const deckExhaustedRef = useRef(false)
 
   const loadDeck = useCallback(async () => {
@@ -361,9 +479,13 @@ export default function Swipe() {
     deckExhaustedRef.current = false
     try {
       if (isDemoToken()) {
-        setProfiles([...MOCK_PROFILES])
+        let list = [...MOCK_PROFILES]
+        if (cityFilter) {
+          list = list.filter(p => (p.targetCities ?? []).includes(cityFilter))
+        }
+        setProfiles(list)
       } else {
-        const { matches } = await matchService.getMatches('swipe')
+        const { matches } = await matchService.getMatches('swipe', cityFilter)
         setProfiles(matches || [])
       }
       setCurrent(0)
@@ -375,7 +497,7 @@ export default function Swipe() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [cityFilter])
 
   useEffect(() => {
     const end = getCooldownEnd()
@@ -397,6 +519,9 @@ export default function Swipe() {
       try {
         const res = await matchService.likeProfile(profile.id)
         if (res.match) {
+          // Incrémenter le compteur même pour les likes qui donnent un match
+          sessionSwipesRef.current += 1
+          incrementSwipeCount()
           setMatch(profile)
           return
         }
@@ -413,6 +538,22 @@ export default function Swipe() {
       } catch {
         /* on avance quand même côté UI */
       }
+    }
+
+    // Incrémenter le compteur global de swipes (persiste entre sessions)
+    sessionSwipesRef.current += 1
+    const totalSwipes = incrementSwipeCount()
+
+    // ── Déclencher le cooldown après SWIPES_BEFORE_COOLDOWN swipes ────────────
+    // Condition : le user a atteint exactement 10 swipes (cumulés toutes sessions)
+    // Le timer ne se déclenche PAS si c'est un nouveau user (< 10 swipes au total)
+    if (totalSwipes >= SWIPES_BEFORE_COOLDOWN && !getCooldownEnd()) {
+      const end = setStoredCooldownEnd()
+      setCooldownEnd(end)
+      // Avancer la carte puis montrer l'écran cooldown
+      setHistory(h => [...h, { profile, action }])
+      setCurrent(c => c + 1)
+      return
     }
 
     setHistory(h => [...h, { profile, action }])
@@ -436,6 +577,8 @@ export default function Swipe() {
   const handleRestart = () => {
     if (isDemoToken()) {
       clearCooldown()
+      resetSwipeCount()
+      sessionSwipesRef.current = 0
       setCooldownEnd(null)
       setProfiles([...MOCK_PROFILES])
       setCurrent(0)
@@ -460,6 +603,9 @@ export default function Swipe() {
       <CooldownScreen
         endsAt={cooldownEnd}
         onReady={() => {
+          clearCooldown()
+          resetSwipeCount()            // Remet le compteur à 0 quand le cooldown expire
+          sessionSwipesRef.current = 0
           setCooldownEnd(null)
           void loadDeck()
         }}
@@ -468,15 +614,9 @@ export default function Swipe() {
   }
 
   if (!profile) {
-    if (!isDemoToken() && !deckExhaustedRef.current) {
-      deckExhaustedRef.current = true
-      const end = setStoredCooldownEnd()
-      setCooldownEnd(end)
-    }
-
-    if (!isDemoToken()) {
-      return null
-    }
+    // Le deck est vide MAIS on ne déclenche PAS le cooldown ici :
+    // Le cooldown est uniquement déclenché dans handleSwipe après 10 swipes.
+    // Si le deck se vide AVANT 10 swipes → nouveau user, pas de timer.
 
     return (
       <div className="page-bg min-h-screen pb-24 md:pb-8">
@@ -488,9 +628,11 @@ export default function Swipe() {
             <p className="text-slate-500 mb-2">{stats.likes} likes · {stats.passes} passes</p>
             <p className="text-slate-400 text-sm mb-8">De nouveaux profils arrivent chaque jour</p>
             <div className="flex gap-3 justify-center flex-wrap">
-              <button type="button" onClick={handleRestart} className="btn-premium flex items-center gap-2">
-                <RotateCcw size={16} /> Recommencer (démo)
-              </button>
+              {isDemoToken() && (
+                <button type="button" onClick={handleRestart} className="btn-premium flex items-center gap-2">
+                  <RotateCcw size={16} /> Recommencer (démo)
+                </button>
+              )}
               <button type="button" onClick={() => navigate('/dashboard')} className="btn-outline">
                 Voir les colocs &amp; matches
               </button>

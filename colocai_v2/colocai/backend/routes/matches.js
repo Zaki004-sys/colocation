@@ -100,7 +100,7 @@ router.get('/user/:id', auth, async (req, res) => {
     const score = computeMatchScore(myPrefs, theirPrefs)
     const hasMatch = !!(await Match.existsBetween(req.user.id, req.params.id))
 
-    res.json({ profile: toUserCard(user, myPrefs, { score, hasMatch }) })
+    res.json({ profile: toUserCard(user, myPrefs, { score, hasMatch, theirPrefs }) })
   } catch (err) {
     console.error('User profile error:', err)
     res.status(500).json({ message: 'Erreur serveur' })
@@ -108,17 +108,28 @@ router.get('/user/:id', auth, async (req, res) => {
 })
 
 // ─────────────────────────────────────────────────────────────────────────────
-// GET /api/matches?mode=browse|swipe — liste des profils compatibles
+// GET /api/matches?mode=browse|swipe&city=Paris — liste des profils compatibles
 // ─────────────────────────────────────────────────────────────────────────────
 router.get('/', auth, async (req, res) => {
   try {
     if (!requireDb(res)) return
 
     const mode = req.query.mode === 'swipe' ? 'swipe' : 'browse'
+    // Filtre optionnel par ville cible
+    const cityFilter = req.query.city ? String(req.query.city).trim() : null
+
     const currentUser = await User.findById(req.user.id)
     if (!currentUser) return res.status(404).json({ message: 'Utilisateur introuvable' })
 
-    let others = await User.find({ _id: { $ne: req.user.id }, onboardingDone: true })
+    // Requête de base : tous les autres users sauf soi-même
+    const query = { _id: { $ne: req.user.id }, onboardingDone: true }
+
+    // Si un filtre de ville est demandé, chercher dans targetCities (insensible à la casse)
+    if (cityFilter) {
+      query.targetCities = { $regex: new RegExp(`^${cityFilter}$`, 'i') }
+    }
+
+    let others = await User.find(query)
 
     // En mode swipe : exclure les profils déjà likés ou passés
     if (mode === 'swipe') {
@@ -135,7 +146,8 @@ router.get('/', auth, async (req, res) => {
         const theirPrefs = await getPrefs(user._id)
         const score = computeMatchScore(myPrefs, theirPrefs)
         const hasMatch = matchPartnerIds.includes(String(user._id))
-        return toUserCard(user, myPrefs, { score, hasMatch })
+        
+        return toUserCard(user, myPrefs, { score, hasMatch, theirPrefs })
       })
     )
 
@@ -249,6 +261,34 @@ router.post('/preferences', auth, async (req, res) => {
     res.json({ success: true })
   } catch (err) {
     console.error('Preferences save error:', err)
+    res.status(500).json({ message: 'Erreur serveur' })
+  }
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GET /api/matches/preferences — récupérer les préférences sauvegardées
+// ─────────────────────────────────────────────────────────────────────────────
+router.get('/preferences', auth, async (req, res) => {
+  try {
+    if (!requireDb(res)) return
+    const prefs = await Preferences.findOne({ userId: req.user.id }).lean()
+    if (!prefs) return res.json({ preferences: {} })
+
+    // Reconvertir les champs en format question ID (1-12) pour le frontend
+    const FIELD_TO_ID = {
+      schedule: 1, smoking: 2, cleanliness: 3, animals: 4,
+      noise: 5, budget: 6, cooking: 7, guests: 8,
+      neighborhood: 9, workStyle: 10, duration: 11, priority: 12,
+    }
+
+    const answers = {}
+    for (const [field, id] of Object.entries(FIELD_TO_ID)) {
+      if (prefs[field]) answers[id] = prefs[field]
+    }
+
+    res.json({ preferences: answers })
+  } catch (err) {
+    console.error('Preferences fetch error:', err)
     res.status(500).json({ message: 'Erreur serveur' })
   }
 })

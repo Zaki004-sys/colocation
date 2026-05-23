@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Eye, EyeOff, Mail, Lock, User, Sparkles, ArrowRight, Check, XCircle } from 'lucide-react'
+import { Eye, EyeOff, Mail, Lock, User, Sparkles, ArrowRight, Check, XCircle, MapPin } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { authService } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
+import { MOROCCAN_CITIES } from '../constants/cities'
 import type { User as UserType } from '../types'
 
 const PASSWORD_RULES = [
@@ -16,6 +17,7 @@ const PASSWORD_RULES = [
 interface FormErrors {
   name?: string
   email?: string
+  city?: string
   password?: string
   confirm?: string
 }
@@ -23,7 +25,7 @@ interface FormErrors {
 export default function Register() {
   const navigate = useNavigate()
   const { login: ctxLogin } = useAuth()
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' })
+  const [form, setForm] = useState({ name: '', email: '', city: '', password: '', confirm: '' })
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<FormErrors>({})
@@ -35,6 +37,7 @@ export default function Register() {
     if (!form.name.trim()) e.name = 'Prénom requis'
     if (!form.email) e.email = 'Email requis'
     else if (!/\S+@\S+\.\S+/.test(form.email)) e.email = 'Email invalide'
+    if (!form.city) e.city = 'Choisis ta ville'
     if (!form.password) e.password = 'Mot de passe requis'
     else if (form.password.length < 6) e.password = '6 caractères minimum'
     if (form.password !== form.confirm) e.confirm = 'Les mots de passe ne correspondent pas'
@@ -49,6 +52,12 @@ export default function Register() {
     setLoading(true)
     try {
       const res = await authService.register(form.name, form.email, form.password)
+      // Sauvegarder la ville choisie dès l'inscription
+      if (form.city) {
+        try {
+          await authService.updateProfile({ targetCities: [form.city], city: form.city })
+        } catch { /* non bloquant */ }
+      }
       ctxLogin(res.user, res.token)
       setStep(2)
       setTimeout(() => {
@@ -199,6 +208,34 @@ export default function Register() {
                 {errors.email && (
                   <motion.p initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-1.5 text-xs text-red-400 font-medium">
                     {errors.email}
+                  </motion.p>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Ville */}
+            <div>
+              <label className="block text-sm font-semibold text-white/80 mb-2">Ta ville au Maroc</label>
+              <div className="relative">
+                <MapPin size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none" />
+                <select
+                  value={form.city}
+                  onChange={e => {
+                    setSubmitError('')
+                    setForm(p => ({ ...p, city: e.target.value }))
+                  }}
+                  className={`w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white/10 border text-white font-medium focus:outline-none focus:ring-2 focus:ring-primary-400/50 transition-all appearance-none cursor-pointer ${errors.city ? 'border-red-400/60' : 'border-white/20 focus:border-primary-400/60'}`}
+                >
+                  <option value="" className="text-slate-800 bg-white">Sélectionne ta ville...</option>
+                  {MOROCCAN_CITIES.map(city => (
+                    <option key={city} value={city} className="text-slate-800 bg-white">{city}</option>
+                  ))}
+                </select>
+              </div>
+              <AnimatePresence>
+                {errors.city && (
+                  <motion.p initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-1.5 text-xs text-red-400 font-medium">
+                    {errors.city}
                   </motion.p>
                 )}
               </AnimatePresence>

@@ -106,12 +106,14 @@ export const authService = {
 // ─── Match Service ────────────────────────────────────────────────────────────
 
 export const matchService = {
-  getMatches: async (mode: 'browse' | 'swipe' = 'browse'): Promise<MatchesResponse> => {
+  getMatches: async (mode: 'browse' | 'swipe' = 'browse', city?: string): Promise<MatchesResponse> => {
     if (isDemoToken()) {
       return { matches: [...MOCK_PROFILES] }
     }
     try {
-      const { data } = await apiClient.get<MatchesResponse>(`/matches?mode=${encodeURIComponent(mode)}`)
+      let url = `/matches?mode=${encodeURIComponent(mode)}`
+      if (city) url += `&city=${encodeURIComponent(city)}`
+      const { data } = await apiClient.get<MatchesResponse>(url)
       return data
     } catch {
       return { matches: MOCK_PROFILES }
@@ -157,6 +159,16 @@ export const matchService = {
     if (isDemoToken()) return { success: true }
     const { data } = await apiClient.post<{ success: boolean }>('/matches/reset-deck')
     return data
+  },
+
+  getPreferences: async (): Promise<Record<number, string>> => {
+    if (isDemoToken()) return {}
+    try {
+      const { data } = await apiClient.get<{ preferences: Record<number, string> }>('/matches/preferences')
+      return data.preferences || {}
+    } catch {
+      return {}
+    }
   },
 }
 

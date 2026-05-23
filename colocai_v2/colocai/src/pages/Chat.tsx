@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, Send, Smile, Image, MoreVertical, Phone, Video } from 'lucide-react'
+import { ArrowLeft, Send, Smile, Image } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { getProfileById } from '../services/mockData'
 import { messageService, isDemoToken } from '../services/api'
@@ -193,17 +193,7 @@ export default function Chat() {
             </div>
           </div>
 
-          <div className="flex gap-1">
-            <button type="button" className="p-2.5 rounded-xl text-slate-400 hover:text-primary-500 hover:bg-primary-50 transition-all">
-              <Phone size={18} />
-            </button>
-            <button type="button" className="p-2.5 rounded-xl text-slate-400 hover:text-primary-500 hover:bg-primary-50 transition-all">
-              <Video size={18} />
-            </button>
-            <button type="button" className="p-2.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all">
-              <MoreVertical size={18} />
-            </button>
-          </div>
+
         </div>
       </div>
 

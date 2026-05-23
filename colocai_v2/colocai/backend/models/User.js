@@ -15,21 +15,22 @@ import bcrypt from 'bcryptjs'
 const userSchema = new mongoose.Schema(
   {
     // ── Informations de base ────────────────────────────────────────────────
-    name:           { type: String, required: true, trim: true },
-    email:          { type: String, required: true, unique: true, lowercase: true, trim: true },
-    password:       { type: String, required: true, minlength: 6 },
+    name: { type: String, required: true, trim: true },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    password: { type: String, required: true, minlength: 6 },
 
     // ── Profil public ───────────────────────────────────────────────────────
-    avatar:         { type: String, default: '' },
-    photos:         { type: [String], default: [] },
-    city:           { type: String, default: '' },
-    bio:            { type: String, default: '' },
-    job:            { type: String, default: '' },
-    budget:         { type: String, default: '' },
-    age:            { type: Number },
+    avatar: { type: String, default: '' },
+    photos: { type: [String], default: [] },
+    city: { type: String, default: '' },
+    targetCities: { type: [String], default: [] },
+    bio: { type: String, default: '' },
+    job: { type: String, default: '' },
+    budget: { type: String, default: '' },
+    age: { type: Number },
 
     // ── Statut ──────────────────────────────────────────────────────────────
-    verified:       { type: Boolean, default: false },
+    verified: { type: Boolean, default: false },
     onboardingDone: { type: Boolean, default: false },
 
     // timestamps: createdAt + updatedAt automatiques

@@ -55,10 +55,10 @@ function prefsToDetails(p) {
 }
 
 /** Carte profil pour le front (swipe, dashboard, chat header). */
-export function toUserCard(userDoc, currentUserPrefs, { score: forcedScore, hasMatch = false } = {}) {
+export function toUserCard(userDoc, currentUserPrefs, { score: forcedScore, hasMatch = false, theirPrefs = null } = {}) {
   const u = userDoc.toJSON ? userDoc.toJSON() : { ...userDoc }
   const id = u._id?.toString?.() ?? String(u._id ?? u.id)
-  const prefs = u.preferences || {}
+  const prefs = theirPrefs || u.preferences || {}
   const score =
     forcedScore != null
       ? Math.round(forcedScore)
@@ -78,6 +78,7 @@ export function toUserCard(userDoc, currentUserPrefs, { score: forcedScore, hasM
     avatar: u.avatar || defaultAvatar(u.name),
     photos: Array.isArray(u.photos) && u.photos.length > 0 ? u.photos : [],
     city: u.city || '—',
+    targetCities: u.targetCities || [],
     budget: budgetDisplay,
     job: u.job || '—',
     bio: u.bio || "Colocataire sur Coloc'AI — complète ton profil pour te démarquer.",

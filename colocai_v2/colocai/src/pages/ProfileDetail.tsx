@@ -224,15 +224,11 @@ export default function ProfileDetail() {
                     <span className="flex items-center gap-1 text-slate-500 text-sm font-medium">
                       <Briefcase size={13} /> {profile.job}
                     </span>
-                    <span className="flex items-center gap-1 text-slate-400 text-sm">
-                      <Clock size={13} /> {profile.lastActive}
-                    </span>
                   </div>
                 </div>
               </div>
               <div className="text-right">
                 <div className="text-2xl font-black text-primary-600">{profile.budget}</div>
-                <div className="text-xs text-slate-400 font-medium">par mois</div>
               </div>
             </div>
 
@@ -330,16 +326,18 @@ export default function ProfileDetail() {
           transition={{ delay: 0.3 }}
           className="flex gap-3"
         >
-          <motion.button
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={() => { setLiked(l => !l); toast(liked ? 'Like retiré' : 'Tu as liké ' + profile.name + ' ! 💜') }}
-            className={'flex-1 py-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all border-2 ' +
-              (liked ? 'bg-primary-500 text-white border-primary-500 shadow-lg shadow-primary-200' : 'bg-white text-primary-600 border-primary-200 hover:bg-primary-50')}
-          >
-            <Heart size={18} fill={liked ? 'white' : 'none'} />
-            {liked ? 'Liké !' : 'Liker'}
-          </motion.button>
+          {!profile.hasMatch && (
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => { setLiked(l => !l); toast(liked ? 'Like retiré' : 'Tu as liké ' + profile.name + ' ! 💜') }}
+              className={'flex-1 py-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all border-2 ' +
+                (liked ? 'bg-primary-500 text-white border-primary-500 shadow-lg shadow-primary-200' : 'bg-white text-primary-600 border-primary-200 hover:bg-primary-50')}
+            >
+              <Heart size={18} fill={liked ? 'white' : 'none'} />
+              {liked ? 'Liké !' : 'Liker'}
+            </motion.button>
+          )}
           <motion.button
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
