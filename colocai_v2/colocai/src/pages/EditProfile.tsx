@@ -154,7 +154,9 @@ export default function EditProfile() {
   const [photos, setPhotos] = useState<string[]>(Array.isArray(user?.photos) ? user!.photos! : [])
   const [answers, setAnswers] = useState<Record<number, string>>(storedPrefs)
   const [activeTab, setActiveTab] = useState<'profile' | 'prefs'>('profile')
-  // Ville cible : initialisée depuis le profil user
+  // Ma ville au Maroc (où j'habite actuellement) — indépendant des villes recherchées
+  const [myCity, setMyCity] = useState<string>(user?.city ?? '')
+  // Ville cible : initialisée depuis le profil user (où je cherche une coloc)
   const [targetCity, setTargetCity] = useState<string>(
     user?.targetCities?.[0] ?? ''
   )
@@ -191,13 +193,16 @@ export default function EditProfile() {
 
     setSaving(true)
     try {
-      // Mettre à jour la ville cible dans le tableau targetCities
+      // Les deux champs sont INDÉPENDANTS :
+      // - myCity  → "Ma ville au Maroc" (où j'habite)
+      // - targetCity → "Mes villes recherchées" (où je cherche une coloc)
       const updatedCities = targetCity ? [targetCity] : []
 
       updateUser({
         ...(age ? { age: n } : {}),
         ...(bio ? { bio } : {}),
         ...(photos.length > 0 ? { photos, avatar: photos[0] } : {}),
+        ...(myCity ? { city: myCity } : {}),
         targetCities: updatedCities,
       })
       localStorage.setItem('colocai_preferences', JSON.stringify(answers))
@@ -210,32 +215,20 @@ export default function EditProfile() {
         avatar: photos[0] || undefined,
       })
 
-      // Sauvegarder la ville dans le profil
-      if (targetCity) {
-        await authService.updateProfile({
-          targetCities: updatedCities,
-          city: targetCity,
-        })
-      }
+      // Sauvegarder city et targetCities séparément — ne jamais mélanger les deux
+      await authService.updateProfile({
+        ...(myCity ? { city: myCity } : {}),
+        targetCities: updatedCities,
+        age: age ? n : undefined,
+        bio: bio || undefined,
+        photos: photos.length > 0 ? photos : undefined,
+        avatar: photos[0] || undefined,
+      })
 
       toast.success('Profil mis à jour ! ✅')
       setTimeout(() => navigate('/dashboard'), 1200)
     } catch (e) {
-      try {
-        await authService.updateProfile({
-          age: age ? n : undefined,
-          bio: bio || undefined,
-          photos: photos.length > 0 ? photos : undefined,
-          avatar: photos[0] || undefined,
-          targetCities: targetCity ? [targetCity] : [],
-          city: targetCity || undefined,
-        })
-        updateUser({ targetCities: targetCity ? [targetCity] : [] })
-        toast.success('Profil mis à jour ! ✅')
-        setTimeout(() => navigate('/dashboard'), 1200)
-      } catch (e2) {
-        toast.error('Erreur de sauvegarde : ' + (e2 as Error).message)
-      }
+      toast.error('Erreur de sauvegarde : ' + (e as Error).message)
     } finally {
       setSaving(false)
     }
@@ -314,7 +307,7 @@ export default function EditProfile() {
               transition={{ duration: 0.25 }}
               className="space-y-4"
             >
-              {/* Ville cible */}
+              {/* Ma ville au Maroc — affichage informatif uniquement, n'affecte PAS le filtre swipe */}
               <div className="glass-card rounded-3xl p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <MapPin size={20} className="text-primary-500" />
@@ -322,8 +315,8 @@ export default function EditProfile() {
                   <span className="text-xs text-slate-400 font-normal ml-1">(visible par tous)</span>
                 </div>
                 <select
-                  value={targetCity}
-                  onChange={e => setTargetCity(e.target.value)}
+                  value={myCity}
+                  onChange={e => setMyCity(e.target.value)}
                   className="input-field w-full cursor-pointer"
                 >
                   <option value="">Sélectionne ta ville...</option>
@@ -331,10 +324,10 @@ export default function EditProfile() {
                     <option key={city} value={city}>{city}</option>
                   ))}
                 </select>
-                {targetCity && (
+                {myCity && (
                   <p className="text-xs text-slate-500 mt-2 flex items-center gap-1">
-                    <span className="text-primary-500">📍</span>
-                    Les autres utilisateurs pourront te trouver en filtrant par <strong>{targetCity}</strong>
+                    <span className="text-primary-500">🏠</span>
+                    Affiché sur ta carte pour que les autres sachent où tu vis au Maroc
                   </p>
                 )}
               </div>

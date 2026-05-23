@@ -433,7 +433,17 @@ function SwipeCard({ profile, onSwipe, isTop }: SwipeCardProps) {
             <h2 className="text-3xl font-black text-white mb-0.5">
               {profile.name}{ageLabel}
             </h2>
-            <p className="text-white/80 font-semibold mb-1">📍 {profile.city} · {profile.budget}</p>
+            <p className="text-white/80 font-semibold mb-1">🏠 {profile.city} · {profile.budget}</p>
+            {profile.targetCities && profile.targetCities.length > 0 && (
+              <p className="text-white/70 text-sm mb-1 flex items-center gap-1 flex-wrap">
+                🔍 Cherche à&nbsp;
+                {profile.targetCities.map((c, i) => (
+                  <span key={c} className="bg-white/20 backdrop-blur-sm px-2 py-0.5 rounded-full text-white text-xs font-semibold border border-white/20">
+                    {c}{i < profile.targetCities.length - 1 ? '' : ''}
+                  </span>
+                ))}
+              </p>
+            )}
             <p className="text-white/70 text-sm mb-3 line-clamp-2">{profile.bio}</p>
             <div className="flex flex-wrap gap-1.5">
               {(profile.tags || []).slice(0, 4).map((tag) => (
