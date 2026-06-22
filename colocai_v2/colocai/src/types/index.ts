@@ -35,6 +35,7 @@ export interface User {
   id: string
   name: string
   email: string
+  role?: 'user' | 'admin'
   onboardingDone?: boolean
   age?: number
   bio?: string

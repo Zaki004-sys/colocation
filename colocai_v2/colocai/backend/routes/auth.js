@@ -44,7 +44,7 @@ router.post('/register', async (req, res) => {
     res.status(201).json({
       token,
       user: { 
-        id: user._id, name: user.name, email: user.email, onboardingDone: user.onboardingDone, targetCities: user.targetCities,
+        id: user._id, name: user.name, email: user.email, role: user.role, onboardingDone: user.onboardingDone, targetCities: user.targetCities,
         avatar: user.avatar, photos: user.photos, city: user.city, bio: user.bio, job: user.job, budget: user.budget, age: user.age, verified: user.verified
       }
     })
@@ -83,10 +83,13 @@ router.post('/login', async (req, res) => {
 
     const token = generateToken(user._id)
 
+    // Enregistre la date de dernière connexion
+    await User.findByIdAndUpdate(user._id, { lastLogin: new Date() })
+
     res.json({
       token,
       user: { 
-        id: user._id, name: user.name, email: user.email, onboardingDone: user.onboardingDone, targetCities: user.targetCities,
+        id: user._id, name: user.name, email: user.email, role: user.role, onboardingDone: user.onboardingDone, targetCities: user.targetCities,
         avatar: user.avatar, photos: user.photos, city: user.city, bio: user.bio, job: user.job, budget: user.budget, age: user.age, verified: user.verified
       }
     })

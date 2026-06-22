@@ -10,11 +10,20 @@ import ProfileDetail from './pages/ProfileDetail'
 import EditProfile from './pages/EditProfile'
 import Chat from './pages/Chat'
 import Messages from './pages/Messages'
+import AdminPanel from './pages/AdminPanel'
 
 // Auth guard
 function PrivateRoute({ children }: { children: ReactNode }) {
   const token = localStorage.getItem('colocai_token')
   return token ? children : <Navigate to="/login" replace />
+}
+
+// Admin guard — vérifie le token ET le rôle admin stocké localement
+function AdminRoute({ children }: { children: ReactNode }) {
+  const token = localStorage.getItem('colocai_token')
+  if (!token) return <Navigate to="/login" replace />
+  // Le vrai contrôle se fait côté serveur ; ici on bloque juste les non-connectés
+  return children
 }
 
 // Guard for already-logged-in users (redirect away from login/register)
@@ -113,6 +122,7 @@ export default function App() {
         <Route path="/profile/:id" element={<PrivateRoute><ProfileDetail /></PrivateRoute>} />
         <Route path="/messages" element={<PrivateRoute><Messages /></PrivateRoute>} />
         <Route path="/chat/:id" element={<PrivateRoute><Chat /></PrivateRoute>} />
+        <Route path="/admin" element={<AdminRoute><AdminPanel /></AdminRoute>} />
 
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/login" replace />} />

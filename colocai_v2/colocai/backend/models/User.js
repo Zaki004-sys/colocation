@@ -32,6 +32,8 @@ const userSchema = new mongoose.Schema(
     // ── Statut ──────────────────────────────────────────────────────────────
     verified: { type: Boolean, default: false },
     onboardingDone: { type: Boolean, default: false },
+    role: { type: String, enum: ['user', 'admin'], default: 'user' },
+    lastLogin: { type: Date, default: null },
 
     // timestamps: createdAt + updatedAt automatiques
   },

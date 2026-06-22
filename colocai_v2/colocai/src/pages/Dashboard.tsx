@@ -19,6 +19,7 @@ const SCORE_COLOR = (score: number) => {
 export default function Dashboard() {
   const navigate = useNavigate()
   const { user, updateUser } = useAuth()
+  const isAdmin = user?.role === 'admin'
   const [profiles, setProfiles] = useState<Profile[]>([])
   const [search, setSearch] = useState('')
   const [liked, setLiked] = useState<Record<string, boolean>>({})
@@ -365,14 +366,14 @@ export default function Dashboard() {
                     <div className="relative h-44 overflow-hidden bg-slate-200">
                       <img
                         src={(profile.photos && profile.photos[0]) || profile.avatar}
-                        alt={profile.hasMatch ? profile.name : 'Profil flouté'}
-                        className={`w-full h-full object-cover object-top transition-all duration-300 ${!profile.hasMatch ? 'blur-lg scale-110' : 'group-hover:scale-105'}`}
+                        alt={profile.hasMatch || isAdmin ? profile.name : 'Profil flouté'}
+                        className={`w-full h-full object-cover object-top transition-all duration-300 ${(!profile.hasMatch && !isAdmin) ? 'blur-lg scale-110' : 'group-hover:scale-105'}`}
                         onError={e => {
                           (e.target as HTMLImageElement).src = profile.avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${profile.name}`
                         }}
                       />
 
-                      {!profile.hasMatch && (
+                      {(!profile.hasMatch && !isAdmin) && (
                         <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
                           <div className="bg-white/20 backdrop-blur-sm rounded-2xl px-4 py-2 border border-white/30">
                             <span className="text-2xl">🔒</span>
@@ -414,12 +415,12 @@ export default function Dashboard() {
                     <div className="p-5 pt-4">
                       <div className="flex items-start justify-between mb-2">
                         <div>
-                          <h3 className={`text-lg font-bold text-slate-800 transition-all duration-300 ${!profile.hasMatch ? 'blur-sm select-none' : ''}`}>
-                            {profile.hasMatch ? `${profile.name}, ${profile.age} ans` : '██████, ** ans'}
+                          <h3 className={`text-lg font-bold text-slate-800 transition-all duration-300 ${(!profile.hasMatch && !isAdmin) ? 'blur-sm select-none' : ''}`}>
+                            {(profile.hasMatch || isAdmin) ? `${profile.name}, ${profile.age} ans` : '██████, ** ans'}
                           </h3>
-                          <div className={`flex items-center gap-1 text-slate-500 text-sm font-medium mt-0.5 transition-all duration-300 ${!profile.hasMatch ? 'blur-sm select-none' : ''}`}>
+                          <div className={`flex items-center gap-1 text-slate-500 text-sm font-medium mt-0.5 transition-all duration-300 ${(!profile.hasMatch && !isAdmin) ? 'blur-sm select-none' : ''}`}>
                             <MapPin size={13} />
-                            {profile.hasMatch ? profile.city : '████████'}
+                            {(profile.hasMatch || isAdmin) ? profile.city : '████████'}
                           </div>
                         </div>
                         <div className="text-right">

@@ -204,3 +204,115 @@ export const jsonServerService = {
     return data
   },
 }
+
+// ─── Admin Service ────────────────────────────────────────────────────────────
+
+export interface AdminUser {
+  _id: string
+  name: string
+  email: string
+  role: 'user' | 'admin'
+  verified: boolean
+  onboardingDone: boolean
+  age?: number
+  city?: string
+  job?: string
+  budget?: string
+  bio?: string
+  avatar?: string
+  photos?: string[]
+  targetCities?: string[]
+  createdAt: string
+  updatedAt: string
+  lastLogin?: string | null
+}
+
+export interface AdminStats {
+  total: number
+  verified: number
+  admins: number
+  onboarded: number
+  recentWeek: number
+  pendingReports: number
+}
+
+export interface AdminConversation {
+  user1: { _id: string; name: string; email: string; avatar?: string }
+  user2: { _id: string; name: string; email: string; avatar?: string }
+  messagesCount: number
+  lastMessage: { text: string; createdAt: string } | null
+}
+
+export interface AdminMessage {
+  _id: string
+  from: { _id: string; name: string; avatar?: string } | string
+  to: string
+  text: string
+  createdAt: string
+}
+
+export const adminService = {
+  getStats: async (): Promise<{ stats: AdminStats }> => {
+    const { data } = await apiClient.get<{ stats: AdminStats }>('/admin/stats')
+    return data
+  },
+
+  getUsers: async (): Promise<{ users: AdminUser[] }> => {
+    const { data } = await apiClient.get<{ users: AdminUser[] }>('/admin/users')
+    return data
+  },
+
+  getUser: async (id: string): Promise<{ user: AdminUser }> => {
+    const { data } = await apiClient.get<{ user: AdminUser }>(`/admin/users/${id}`)
+    return data
+  },
+
+  deleteUser: async (id: string): Promise<{ message: string }> => {
+    const { data } = await apiClient.delete<{ message: string }>(`/admin/users/${id}`)
+    return data
+  },
+
+  updateRole: async (id: string, role: 'user' | 'admin'): Promise<{ user: AdminUser; message: string }> => {
+    const { data } = await apiClient.put<{ user: AdminUser; message: string }>(`/admin/users/${id}/role`, { role })
+    return data
+  },
+
+  getReports: async (): Promise<{ reports: AdminReport[] }> => {
+    const { data } = await apiClient.get<{ reports: AdminReport[] }>('/admin/reports')
+    return data
+  },
+
+  updateReportStatus: async (id: string, status: 'reviewed' | 'dismissed'): Promise<{ report: AdminReport; message: string }> => {
+    const { data } = await apiClient.put<{ report: AdminReport; message: string }>(`/admin/reports/${id}/status`, { status })
+    return data
+  },
+
+  getConversations: async (): Promise<{ conversations: AdminConversation[] }> => {
+    const { data } = await apiClient.get<{ conversations: AdminConversation[] }>('/admin/conversations')
+    return data
+  },
+
+  getConversationMessages: async (id1: string, id2: string): Promise<{ messages: AdminMessage[] }> => {
+    const { data } = await apiClient.get<{ messages: AdminMessage[] }>(`/admin/conversations/${id1}/${id2}`)
+    return data
+  },
+}
+
+// ─── Report Service ───────────────────────────────────────────────────────────────
+
+export interface AdminReport {
+  _id: string
+  reporter: { _id: string; name: string; email: string; avatar?: string }
+  reported: { _id: string; name: string; email: string; avatar?: string }
+  category: string
+  comment: string
+  status: 'pending' | 'reviewed' | 'dismissed'
+  createdAt: string
+}
+
+export const reportService = {
+  sendReport: async (reportedUserId: string, category: string, comment: string): Promise<{ message: string }> => {
+    const { data } = await apiClient.post<{ message: string }>('/reports', { reportedUserId, category, comment })
+    return data
+  },
+}

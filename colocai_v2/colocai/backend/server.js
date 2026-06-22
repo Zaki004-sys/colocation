@@ -5,6 +5,8 @@ import mongoose from 'mongoose'
 import authRoutes from './routes/auth.js'
 import matchRoutes from './routes/matches.js'
 import messageRoutes from './routes/messages.js'
+import adminRoutes from './routes/admin.js'
+import reportRoutes from './routes/reports.js'
 
 dotenv.config()
 
@@ -37,6 +39,8 @@ app.use((req, _res, next) => {
 app.use('/api/auth', authRoutes)
 app.use('/api/matches', matchRoutes)
 app.use('/api/messages', messageRoutes)
+app.use('/api/admin', adminRoutes)
+app.use('/api/reports', reportRoutes)
 
 // Health check
 app.get('/api/health', (_req, res) => {

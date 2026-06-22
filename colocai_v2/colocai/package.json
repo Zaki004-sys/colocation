@@ -11,6 +11,7 @@
     "seed": "node backend/scripts/seed.js",
     "db:clear": "node backend/scripts/clearUsers.js",
     "db:clean": "node backend/scripts/cleanDb.js",
+    "create-admin": "node backend/scripts/createAdmin.js",
     "json-server": "json-server --watch db.json --port 3002"
   },
   "dependencies": {

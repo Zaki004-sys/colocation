@@ -71,18 +71,6 @@ export default function Register() {
     }
   }
 
-  const handleDemoRegister = () => {
-    const demoUser: UserType = {
-      id: 'demo',
-      name: form.name.trim() || 'Demo User',
-      email: form.email || 'demo@colocai.fr',
-      onboardingDone: false,
-    }
-    ctxLogin(demoUser, 'demo_token')
-    toast.success('Mode démo — exploration sans base de données 🚀')
-    navigate('/onboarding')
-  }
-
   if (step === 2) {
     return (
       <div className="min-h-screen relative overflow-hidden flex items-center justify-center bg-[#0D0B1E]">
@@ -325,22 +313,6 @@ export default function Register() {
               )}
             </motion.button>
           </form>
-
-          <div className="flex items-center gap-3 my-5">
-            <div className="flex-1 h-px bg-white/10" />
-            <span className="text-white/40 text-xs font-medium">ou</span>
-            <div className="flex-1 h-px bg-white/10" />
-          </div>
-
-          <motion.button
-            type="button"
-            onClick={handleDemoRegister}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="w-full py-3.5 rounded-2xl font-semibold text-white/80 text-sm border border-white/20 hover:bg-white/10 transition-all duration-200 flex items-center justify-center gap-2"
-          >
-            Essayer sans compte (mode démo)
-          </motion.button>
 
           <p className="text-center mt-5 text-xs text-white/30">
             En t&apos;inscrivant, tu acceptes nos{' '}

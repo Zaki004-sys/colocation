@@ -72,14 +72,6 @@ export default function Login() {
     }
   }
 
-  // Demo login (offline mode)
-  const handleDemoLogin = () => {
-    const demoUser: User = { id: 'demo', name: 'Demo User', email: 'demo@colocai.fr', onboardingDone: false }
-    ctxLogin(demoUser, 'demo_token')
-    toast.success('Mode démo activé ! 🚀')
-    navigate('/onboarding')
-  }
-
   return (
     <div className="min-h-screen relative overflow-hidden flex items-center justify-center bg-[#0D0B1E]">
       {/* Animated background */}
@@ -268,25 +260,6 @@ export default function Login() {
               )}
             </motion.button>
           </form>
-
-          {/* Divider */}
-          <div className="flex items-center gap-3 my-5">
-            <div className="flex-1 h-px bg-white/10" />
-            <span className="text-white/40 text-xs font-medium">ou</span>
-            <div className="flex-1 h-px bg-white/10" />
-          </div>
-
-          {/* Demo button */}
-          <motion.button
-            onClick={handleDemoLogin}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="w-full py-3.5 rounded-2xl font-semibold text-white/80 text-sm
-              border border-white/20 hover:bg-white/10
-              transition-all duration-200 flex items-center justify-center gap-2"
-          >
-            🚀 Essayer en mode démo
-          </motion.button>
 
           {/* Register link */}
           <p className="text-center mt-6 text-sm text-white/50">

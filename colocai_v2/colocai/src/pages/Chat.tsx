@@ -1,10 +1,10 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, Send, Smile, Image } from 'lucide-react'
+import { ArrowLeft, Send, Smile, Image, Flag, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { getProfileById } from '../services/mockData'
-import { messageService, isDemoToken } from '../services/api'
+import { messageService, isDemoToken, reportService } from '../services/api'
 import type { Profile, Message } from '../types'
 
 const SUGGESTED = [
@@ -33,9 +33,40 @@ export default function Chat() {
   const [typing, setTyping] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [showReportModal, setShowReportModal] = useState(false)
+  const [reportCategory, setReportCategory] = useState('Harcèlement')
+  const [reportComment, setReportComment] = useState('')
+  const [isSubmittingReport, setIsSubmittingReport] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
 
   const useLiveApi = !isDemoToken() && isMongoId(id)
+
+  const handleReportSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (reportComment.trim().length < 10) {
+      toast.error('Le commentaire doit faire au moins 10 caractères')
+      return
+    }
+    if (!profile) return
+
+    setIsSubmittingReport(true)
+    try {
+      if (useLiveApi) {
+        const res = await reportService.sendReport(profile.id, reportCategory, reportComment)
+        toast.success(res.message || 'Signalement envoyé avec succès')
+      } else {
+        // Simulation en mode démo
+        await new Promise((resolve) => setTimeout(resolve, 800))
+        toast.success('Signalement envoyé (Simulé en mode Démo)')
+      }
+      setShowReportModal(false)
+      setReportComment('')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Erreur lors de l\'envoi du signalement')
+    } finally {
+      setIsSubmittingReport(false)
+    }
+  }
 
   const loadThread = useCallback(async () => {
     setLoading(true)
@@ -193,7 +224,14 @@ export default function Chat() {
             </div>
           </div>
 
-
+          <button
+            type="button"
+            onClick={() => setShowReportModal(true)}
+            className="p-2 rounded-xl text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+            title="Signaler cet utilisateur"
+          >
+            <Flag size={20} />
+          </button>
         </div>
       </div>
 
@@ -311,6 +349,108 @@ export default function Chat() {
           </motion.button>
         </div>
       </div>
+
+      {/* Modal de Signalement */}
+      <AnimatePresence>
+        {showReportModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            {/* Overlay */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowReportModal(false)}
+              className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+            />
+
+            {/* Content */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="relative w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl border border-slate-100 z-10"
+            >
+              <button
+                type="button"
+                onClick={() => setShowReportModal(false)}
+                className="absolute top-4 right-4 p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 transition-colors"
+              >
+                <X size={18} />
+              </button>
+
+              <div className="flex items-center gap-3 mb-4 text-red-500">
+                <div className="p-3 bg-red-50 rounded-2xl">
+                  <Flag size={24} className="fill-red-500" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-800">Signaler {profile.name}</h3>
+                  <p className="text-xs text-slate-500">Aidez-nous à garder Coloc'AI sûr.</p>
+                </div>
+              </div>
+
+              <form onSubmit={handleReportSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                    Raison du signalement
+                  </label>
+                  <select
+                    value={reportCategory}
+                    onChange={(e) => setReportCategory(e.target.value)}
+                    className="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-medium focus:outline-none focus:border-primary-400 focus:ring-4 focus:ring-primary-100 transition-all text-sm"
+                  >
+                    <option value="Harcèlement">Harcèlement / Toxique</option>
+                    <option value="Spam">Spam / Publicité</option>
+                    <option value="Faux profil">Faux profil / Usurpation</option>
+                    <option value="Arnaque">Tentative d'arnaque</option>
+                    <option value="Contenu inapproprié">Contenu inapproprié</option>
+                    <option value="Autre">Autre raison</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                    Commentaire explicatif <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    required
+                    value={reportComment}
+                    onChange={(e) => setReportComment(e.target.value)}
+                    placeholder="Veuillez décrire la situation en détails (10 caractères min)..."
+                    rows={4}
+                    className="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-medium placeholder:text-slate-400 focus:outline-none focus:border-primary-400 focus:ring-4 focus:ring-primary-100 transition-all resize-none text-sm"
+                  />
+                  <div className="flex justify-between items-center mt-1">
+                    <span className={`text-[10px] font-semibold ${reportComment.trim().length < 10 ? 'text-red-500' : 'text-emerald-500'}`}>
+                      {reportComment.trim().length} / 10 caractères minimum
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowReportModal(false)}
+                    className="flex-1 px-4 py-3 rounded-2xl border-2 border-slate-200 text-slate-600 font-bold hover:bg-slate-50 transition-all text-sm"
+                  >
+                    Annuler
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmittingReport || reportComment.trim().length < 10}
+                    className="flex-1 px-4 py-3 rounded-2xl bg-gradient-to-r from-red-500 to-rose-600 text-white font-bold shadow-lg shadow-red-500/20 hover:shadow-xl hover:shadow-red-500/30 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-40 disabled:scale-100 disabled:shadow-none transition-all text-sm flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    {isSubmittingReport ? (
+                      <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                    ) : (
+                      'Signaler'
+                    )}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

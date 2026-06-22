@@ -91,6 +91,15 @@ export default function Navbar() {
 
         {/* User menu */}
         <div className="flex items-center gap-2">
+          {user?.role === 'admin' && (
+            <Link
+              to="/admin"
+              className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-100 hover:bg-amber-100 hover:border-amber-200 transition-all duration-200 cursor-pointer group"
+              title="Panneau d'administration"
+            >
+              <span className="text-sm font-semibold text-amber-700 group-hover:text-amber-800 transition-colors">Admin</span>
+            </Link>
+          )}
           <Link
             to="/edit-profile"
             className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-100 hover:bg-primary-50 hover:border-primary-200 transition-all duration-200 cursor-pointer group"
@@ -159,6 +168,16 @@ export default function Navbar() {
           )}
           Profil
         </Link>
+        {user?.role === 'admin' && (
+          <Link
+            to="/admin"
+            className={`flex-1 flex flex-col items-center py-3 gap-1 text-xs font-semibold transition-colors
+              ${isActive('/admin') ? 'text-amber-600' : 'text-amber-400'}`}
+          >
+            <span className="text-lg">👑</span>
+            Admin
+          </Link>
+        )}
         <button
           onClick={handleLogout}
           className="flex-1 flex flex-col items-center py-3 gap-1 text-xs font-semibold text-slate-400 hover:text-red-400 transition-colors"
