@@ -1,0 +1,13 @@
+﻿
+> colocai@1.0.0 build
+> vite build
+
+[36mvite v5.4.21 [32mbuilding for production...[36m[39m
+transforming...
+[32mÔ£ô[39m 1894 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                 [39m[1m[2m  1.82 kB[22m[1m[22m[2m Ôöé gzip:   0.76 kB[22m
+[2mdist/[22m[35massets/index-BWeN70cY.css  [39m[1m[2m 47.54 kB[22m[1m[22m[2m Ôöé gzip:   7.99 kB[22m
+[2mdist/[22m[36massets/index-Bo5zun5V.js   [39m[1m[2m454.19 kB[22m[1m[22m[2m Ôöé gzip: 141.29 kB[22m
+[32mÔ£ô built in 4.20s[39m
